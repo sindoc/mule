@@ -160,7 +160,8 @@
         <dev.list>mule-esb@mulesoft.com</dev.list>
 
         <muleBomVersion>4.10.0-SNAPSHOT</muleBomVersion>
-        <muleMavenClientBomVersion>2.5.0-SNAPSHOT</muleMavenClientBomVersion>
+        <!-- CE workaround: 2.5.0-SNAPSHOT only in internal Nexus; 2.7.0 is latest public release -->
+        <muleMavenClientBomVersion>2.7.0</muleMavenClientBomVersion>
 
         <!-- Mule Snapshot Dependencies -->
         <mulePropertiesApiVersion>1.6.0-SNAPSHOT</mulePropertiesApiVersion>
@@ -176,9 +177,13 @@
         <licenseYear>2023</licenseYear>
 
         <muleAnnotationsApiVersion>1.9.0-SNAPSHOT</muleAnnotationsApiVersion>
-        <mule.module.maven.plugin.version>1.10.0-SNAPSHOT</mule.module.maven.plugin.version>
-        <mule.extensions.maven.plugin.version>1.10.0-SNAPSHOT</mule.extensions.maven.plugin.version>
-        <mule.app.plugins.maven.plugin.version>1.10.0-SNAPSHOT</mule.app.plugins.maven.plugin.version>
+        <!-- CE workaround: pin build plugins to latest public releases.
+             *:1.10.0-SNAPSHOT and mule-jmh:1.0.0-SNAPSHOT only exist in MuleSoft's internal Nexus.
+             mule.app.plugins.maven.plugin.version covers both mule-plugin-maven-plugin and
+             mule-service-maven-plugin (both org.mule.runtime.plugins, both public at 1.12.0). -->
+        <mule.module.maven.plugin.version>1.12.0</mule.module.maven.plugin.version>
+        <mule.extensions.maven.plugin.version>1.12.0</mule.extensions.maven.plugin.version>
+        <mule.app.plugins.maven.plugin.version>1.12.0</mule.app.plugins.maven.plugin.version>
         <mule.jmh.elasticsearch.maven.plugin.version>1.0.0-SNAPSHOT</mule.jmh.elasticsearch.maven.plugin.version>
 
         <oldMuleArtifactVersion>4.9.0-rc1</oldMuleArtifactVersion>

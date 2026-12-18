@@ -118,10 +118,27 @@ prefetch_and_patch_bom mule-runtime-bom
 prefetch_and_patch_bom mule-tests-bom
 
 # ── 4. Build ─────────────────────────────────────────────────────────────────
+#
+# The tests/ aggregator contains sub-modules that declare mule-plugin or
+# mule-service packaging.  Those packaging types require:
+#   mule-plugin-maven-plugin:1.10.0-SNAPSHOT
+#   mule-service-maven-plugin:1.10.0-SNAPSHOT
+# Both are only in MuleSoft's internal Nexus and cause a reactor-level
+# ProjectBuildingException before any module is compiled.  We exclude the
+# entire tests aggregator; the distribution is produced by the remaining
+# core + modules modules and installed to ~/.m2/repository.
+#
+# Note: this fork does not include a distributions/ assembly module.
+# The standalone distribution zip is assembled from a separate repo
+# (mule-distributions).  The artifacts installed here to ~/.m2 are the
+# prerequisite for that step.
 
 echo ""
 echo "Starting build..."
-echo "  mvn install -Prelease -DskipGpg=true -DskipTests -DskipVerifications $*"
+echo "  mvn install -DskipGpg=true -DskipTests -DskipVerifications $*"
 echo ""
 
-mvn install -Prelease -DskipGpg=true -DskipTests -DskipVerifications "$@"
+# -Prelease is intentionally omitted: that profile activates the
+# maven-enforcer RequireReleaseVersion rule, which rejects 4.10.0-SNAPSHOT.
+# The default profile leaves skipNoSnapshotsEnforcerPluginRule=true.
+mvn install -DskipGpg=true -DskipTests -DskipVerifications "$@"

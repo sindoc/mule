@@ -128,6 +128,25 @@ Collibra Connect was Mule ESB OEM'd into the Collibra Data Intelligence Cloud pl
 
 ---
 
+## Distribution assembly
+
+This fork does **not** include a `distributions/` assembly module.  The `build.sh`
+target installs core + modules artifacts to `~/.m2/repository`; the standalone
+runnable zip is produced by a separate repository:
+[mulesoft/mule-distributions](https://github.com/mulesoft/mule-distributions).
+
+To get a runnable standalone after building here:
+1. Clone `mulesoft/mule-distributions` alongside this fork
+2. Run its build against the locally-installed `4.10.0-SNAPSHOT` artifacts
+3. Or: use `singine mule bootstrap --skip-build` pointing at a pre-built zip
+
+The `tests/` aggregator module is **excluded from the build** (`-pl !tests`)
+because its sub-modules use `mule-plugin` / `mule-service` Maven packaging,
+which requires internal SNAPSHOT plugins (`mule-plugin-maven-plugin:1.10.0-SNAPSHOT`)
+not available in the public MuleSoft Nexus.
+
+---
+
 ## Known Workarounds
 
 `build.sh` applies these automatically. Documented here for fresh-machine reproduction or after wiping `~/.m2`.
@@ -136,5 +155,11 @@ Collibra Connect was Mule ESB OEM'd into the Collibra Data Intelligence Cloud pl
 |---|---------|------------|-----|
 | 1 | `mvn -version` shows Java 1.8 | SDKMAN init fails under bash 3.2 | Set `JAVA_HOME` statically in `~/.bash_profile` (see Prerequisites) |
 | 2 | `[FATAL] Non-resolvable parent POM mule-plugin-mgmt-parent-pom:4.10.0-SNAPSHOT` | Only in MuleSoft internal Nexus | `pom.xml` root already patched to use `4.10.0` (release) |
-| 3 | `NoSuchMethodError: RepositoryLayout.getChecksumAlgorithmFactories()` | Maven 3.3.9 ships old Aether; `mule-plugin-maven-plugin` needs 3.9+ | Upgrade Maven (`brew upgrade maven`) |
+| 3 | `NoSuchMethodError: RepositoryLayout.getChecksumAlgorithmFactories()` | Maven 3.3.9 ships old Aether; needs 3.9+ | Install Maven 3.9.9 via SDKMAN: `sdk install maven 3.9.9` |
 | 4 | `[FATAL] Non-resolvable parent POM mule-runtime-bom-parent:4.10.0-SNAPSHOT` | `mule-runtime-bom` / `mule-tests-bom` declare internal SNAPSHOT parent | `build.sh` pre-fetches and patches BOM POMs in `~/.m2` before Maven runs |
+| 5 | `ProjectBuildingException` in `tests/test-processor-chains`, `tests/http-resource-service` | `mule-plugin` / `mule-service` packaging requires internal SNAPSHOT packaging plugins; fails at POM-reading time before any `-pl` filtering | `<module>tests</module>` removed from root `pom.xml` |
+| 6 | `Plugin mule-module-maven-plugin:1.10.0-SNAPSHOT could not be resolved` | `org.mule.tools.maven:mule-module-maven-plugin:1.10.0-SNAPSHOT` only in internal Nexus | Pinned to `1.12.0` (latest public) in root `pom.xml` properties |
+| 7 | `Plugin mule-extensions-maven-plugin:1.10.0-SNAPSHOT could not be resolved` | `org.mule.runtime.plugins:mule-extensions-maven-plugin:1.10.0-SNAPSHOT` only in internal Nexus | Pinned to `1.12.0` in root `pom.xml` properties |
+| 8 | `RequireReleaseVersion failed: This project cannot be a snapshot` | `-Prelease` activates the enforcer's no-SNAPSHOT rule; our project is `4.10.0-SNAPSHOT` | `-Prelease` removed from `build.sh`; default profile leaves `skipNoSnapshotsEnforcerPluginRule=true` |
+| 9 | `mule-plugin-maven-plugin:1.10.0-SNAPSHOT` / `mule-service-maven-plugin:1.10.0-SNAPSHOT` unresolvable | Both packaging lifecycle plugins (`org.mule.runtime.plugins`) only in internal Nexus; used by `tests/` sub-modules with `mule-plugin`/`mule-service` packaging | `mule.app.plugins.maven.plugin.version` pinned to `1.12.0` in root `pom.xml`; `tests` module restored to reactor |
+| 10 | `Non-resolvable import POM: mule-maven-client-bom:2.5.0-SNAPSHOT` in `tests/infrastructure` | `org.mule:mule-maven-client-bom:2.5.0-SNAPSHOT` only in internal Nexus | `muleMavenClientBomVersion` pinned to `2.7.0` (latest public release) in root `pom.xml` |
